@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yankı Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237856ff'/><path d='M11 9v14M16 6v20M21 11v10' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .adm { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    .side { border-right: 1px solid var(--border); padding: 16px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; }
+    .side .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; padding: 6px 10px 18px; }
+    .nav { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 999px; font-size: 17px; font-weight: 600; color: var(--text); width: 100%; text-align: left; }
+    .nav:hover { background: rgba(239,243,244,.08); }
+    .nav.on { font-weight: 800; background: rgba(120,86,255,.15); color: var(--purple-2); }
+    .side .grow { flex: 1; }
+    .main { padding: 24px 28px 60px; min-width: 0; max-width: 1200px; }
+    .main h1 { font-size: 26px; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 22px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .stat .k { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .stat .v { font-size: 30px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .stat.accent { background: linear-gradient(135deg, rgba(120,86,255,.25), rgba(120,86,255,.08)); border-color: rgba(120,86,255,.45); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .panel h2 { font-size: 17px; margin: 0 0 14px; }
+    .chart { display: flex; align-items: flex-end; gap: 10px; height: 160px; padding-top: 10px; }
+    .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .chart .barv { width: 100%; max-width: 44px; background: var(--purple); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+    .chart .lbl { font-size: 12px; color: var(--muted); }
+    .chart .num { font-size: 12px; font-weight: 700; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .toolbar input, .toolbar select { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; outline: none; min-width: 220px; }
+    .toolbar select { min-width: 0; }
+    .tabs { display: flex; gap: 6px; }
+    .tabs button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); font-weight: 700; font-size: 14px; }
+    .tabs button.on { background: var(--text); color: #0f1419; border-color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; color: var(--muted); font-weight: 600; font-size: 13px; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .tbl-wrap { overflow-x: auto; }
+    .ucell { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+    .ucell b { display: flex; align-items: center; gap: 3px; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pill.live { background: rgba(120,86,255,.2); color: var(--purple-2); }
+    .pill.scheduled { background: rgba(29,155,240,.15); color: var(--blue); }
+    .pill.ended { background: var(--surface-2); color: var(--muted); }
+    .pill.admin { background: rgba(255,173,31,.15); color: #ffad1f; }
+    .pill.banned { background: rgba(244,33,46,.15); color: #ff6b75; }
+    .pill.ok { background: rgba(0,186,124,.15); color: var(--green); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions .btn { min-height: 30px; padding: 0 12px; font-size: 13px; }
+    .btn-ghost-red { border: 1px solid rgba(244,33,46,.5); color: #ff6b75; }
+    .btn-ghost-red:hover { background: rgba(244,33,46,.1); }
+    .members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 3px 4px 3px 3px; font-size: 13px; }
+    .chip button { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+    .chip button:hover { background: rgba(244,33,46,.2); color: #ff6b75; }
+    .chip button svg { width: 12px; height: 12px; }
+    .form-grid { display: grid; gap: 18px; max-width: 560px; }
+    .form-grid label b { display: block; margin-bottom: 4px; }
+    .form-grid label span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .form-grid textarea, .form-grid input, .form-grid select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; outline: none; }
+    .form-grid textarea { min-height: 90px; resize: vertical; }
+    .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .switch input { width: 18px; height: 18px; accent-color: var(--purple); }
+    .live-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: var(--bg); }
+    .live-card .top { display: flex; gap: 12px; align-items: flex-start; }
+    .live-card .ttl { font-weight: 800; font-size: 16px; }
+    .mobile-top { display: none; }
+    @media (max-width: 860px) {
+      .adm { grid-template-columns: 1fr; }
+      .side { position: static; height: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 12px; }
+      .side .brand, .side .grow { display: none; }
+      .side { align-items: center; height: auto !important; }
+      .nav { width: auto; height: 40px; flex: none; white-space: nowrap; padding: 8px 14px; font-size: 15px; }
+      .main { padding: 18px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="adm">
+    <aside class="side">
+      <div class="brand"><span class="mini-logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 6v12M12 3v18M16 8v8"/></svg></span>Yankı Admin</div>
+      <button class="nav on" data-tab="overview">Genel bakış</button>
+      <button class="nav" data-tab="live">Canlı Space’ler</button>
+      <button class="nav" data-tab="spaces">Tüm Space’ler</button>
+      <button class="nav" data-tab="users">Kullanıcılar</button>
+      <button class="nav" data-tab="settings">Ayarlar</button>
+      <button class="nav" data-tab="audit">İşlem kaydı</button>
+      <div class="grow"></div>
+      <a class="nav" href="/">← Siteye dön</a>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+  <div id="sheet-root"></div>
+  <div id="toast-root"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>
